@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#faf7f2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="A personal Christmas letter dedicated to Olin."
+    />
+    <title>Merry Christmas, Olin</title>
+
+    <!-- Minimal inline SVG favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%238c2d32'/%3E%3Cpath d='M16 7.5l1.9 5.9h6.1l-4.9 3.6 1.9 5.9-5-3.6-5 3.6 1.9-5.9-4.9-3.6h6.1z' fill='%23ebd5aa'/%3E%3C/svg%3E"
+    />
+
+    <!-- Non-blocking editorial serif font with system fallback to prevent layout shift -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Subtle warm ambient lighting -->
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Lightweight adaptive snowfall -->
+    <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Discreet optional background music control -->
+    <aside class="music-bar" aria-label="Background music controls">
+      <button
+        type="button"
+        id="musicToggle"
+        class="music-toggle"
+        aria-pressed="false"
+        aria-label="Play Christmas music"
+      >
+        <span class="music-icon" aria-hidden="true">
+          <span class="music-bars">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </span>
+        <span id="musicLabel">Music</span>
+      </button>
+      <div id="musicNote" class="music-note" role="status" aria-live="polite"></div>
+      <!--
+        Background audio element: preloads only when the user taps Play.
+        Audio track located at ./assets/audio/christmas-music.m4a
+      -->
+      <audio id="bgMusic" preload="none" loop></audio>
+    </aside>
+
+    <main class="app-shell">
+      <!-- 1. Landing Page & Interactive Envelope -->
+      <section
+        id="landingView"
+        class="landing-view"
+        aria-label="Christmas envelope"
+      >
+        <header class="landing-header">
+          <div class="landing-eyebrow">
+            <span class="landing-eyebrow-dot" aria-hidden="true"></span>
+            <span>For Olin</span>
+            <span class="landing-eyebrow-dot" aria-hidden="true"></span>
+          </div>
+          <h1 class="landing-title">Merry Christmas.</h1>
+          <p class="landing-subtitle">A little something I made for you.</p>
+        </header>
+
+        <div class="envelope-stage">
+          <button
+            type="button"
+            id="envelopeButton"
+            class="envelope-button"
+            aria-label="Open your Christmas letter"
+            aria-expanded="false"
+          >
+            <div class="envelope-body">
+              <!-- Back paper & inner lining -->
+              <div class="envelope-back" aria-hidden="true"></div>
+              <div class="envelope-liner" aria-hidden="true"></div>
+
+              <!-- Letter card that slides out when opened -->
+              <div class="envelope-letter-card" aria-hidden="true">
+                <div class="envelope-card-ornament"></div>
+                <div class="envelope-card-to">Dearest Olin,</div>
+                <div class="envelope-card-lines">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+
+              <!-- Front pocket folds (crisp vector SVG) -->
+              <div class="envelope-pocket" aria-hidden="true">
+                <svg
+                  viewBox="0 0 340 232"
+                  preserveAspectRatio="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <!-- Left fold -->
+                  <path
+                    d="M0,0 L170,122 L0,232 Z"
+                    fill="#f3ece0"
+                    stroke="rgba(184,149,90,0.16)"
+                    stroke-width="1"
+                  />
+                  <!-- Right fold -->
+                  <path
+                    d="M340,0 L170,122 L340,232 Z"
+                    fill="#efe7d8"
+                    stroke="rgba(184,149,90,0.16)"
+                    stroke-width="1"
+                  />
+                  <!-- Bottom pocket fold -->
+                  <path
+                    d="M0,232 L162,115 Q170,109 178,115 L340,232 Z"
+                    fill="#f8f3ea"
+                    stroke="rgba(184,149,90,0.24)"
+                    stroke-width="1"
+                  />
+                </svg>
+              </div>
+
+              <!-- Envelope inscription -->
+              <div class="envelope-inscription" aria-hidden="true">
+                A letter for you.
+              </div>
+
+              <!-- Top triangular flap (two-sided for realistic open state) -->
+              <div class="envelope-flap" aria-hidden="true">
+                <div class="envelope-flap-face envelope-flap-face--outside">
+                  <svg
+                    viewBox="0 0 340 135"
+                    preserveAspectRatio="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M0,0 L340,0 L177,124 Q170,130 163,124 Z"
+                      fill="#faf5ec"
+                      stroke="rgba(184,149,90,0.28)"
+                      stroke-width="1"
+                    />
+                  </svg>
+                </div>
+                <div class="envelope-flap-face envelope-flap-face--inside">
+                  <svg
+                    viewBox="0 0 340 135"
+                    preserveAspectRatio="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M0,0 L340,0 L177,124 Q170,130 163,124 Z"
+                      fill="#ebe1cf"
+                      stroke="rgba(184,149,90,0.24)"
+                      stroke-width="1"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Muted Christmas red wax seal -->
+              <div class="wax-seal" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M12 2.75l1.85 5.45 5.75.12-4.58 3.47 1.66 5.51L12 14.02 7.32 17.3l1.66-5.51-4.58-3.47 5.75-.12L12 2.75z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </div>
+            </div>
+          </button>
+
+          <p class="open-prompt" aria-hidden="true">
+            <span class="open-prompt-line"></span>
+            <span>Open your letter</span>
+            <span class="open-prompt-line"></span>
+          </p>
+        </div>
+
+        <div class="landing-footer-spacer" aria-hidden="true"></div>
+      </section>
+
+      <!-- 2. The Personal Christmas Letter -->
+      <section
+        id="letterView"
+        class="letter-view"
+        aria-label="Christmas letter for Olin"
+        hidden
+      >
+        <article class="letter-paper">
+          <div class="letter-top-meta">
+            <span class="letter-date">Christmas</span>
+            <span class="letter-sprig" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 3v18M12 7l4-2.5M12 7L8 4.5M12 11.5l5-3M12 11.5l-5-3M12 16l5.5-3.2M12 16l-5.5-3.2"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+          </div>
+
+          <div class="letter-content">
+            <p class="letter-salutation reveal-item">
+              To my dearest friend olin,
+            </p>
+
+            <p class="letter-paragraph reveal-item">
+              hope this message finds you well. I know we’ve only known each
+              other for like 13 days and by the time you're reading this it’s
+              gonna be 14 but I'm really grateful that we met. I’m really
+              grateful for the time we spend time with each other even though
+              its through a screen.
+            </p>
+
+            <p class="letter-paragraph reveal-item">
+              Playing roblox together might seem like a simple thing to you but
+              to me its been so much more than just a game. it’s the
+              laughing,talks,the silly moments and just having your presence
+              there. we may not be in the same place, but it feels like we’re
+              hanging out and I really look forward to it.
+            </p>
+
+            <p class="letter-paragraph reveal-item">
+              You’ve made these past days brighter even in the small moments
+              that probably didn’t seem like a big deal to you. Theres still so
+              much we don't know about each other, and i really look forward to
+              get to know u more,learn about you even more, I want to hear more
+              of your stories and of course play a lot more roblox with you.
+            </p>
+
+            <p class="letter-paragraph reveal-item">
+              For this christmas, I hope you feel loved, eat a lot of good food,
+              and get to rest well. And for the new year,I hope good things find
+              their way to you, blessed with health,prosperity and happiness.
+            </p>
+
+            <p class="letter-paragraph reveal-item">
+              I hope you always remember that, no matter how difficult or tough
+              things get, I'll always be here always. so thank you so much for
+              everything and i really appreciate you. here’s to many more days
+              and many more games together.
+            </p>
+
+            <div class="letter-closing-wrap reveal-item">
+              <p class="letter-closing">Merry Christmas olin!!!</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="letter-actions">
+          <button
+            type="button"
+            id="replayButton"
+            class="replay-button"
+            aria-label="Fold letter and return to envelope"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m4 7 8 6 8-6"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Return to envelope</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>
