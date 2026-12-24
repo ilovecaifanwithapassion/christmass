@@ -10,17 +10,11 @@ export function initMusicControls({ toggleBtn, labelEl, noteEl, audioEl }) {
   if (!toggleBtn || !audioEl) return () => {};
 
   let isPlaying = false;
-  let isFallbackChime = false;
-  let hasAttemptedFile = false;
-  let fileAvailable = true;
+  let hasLoadedSrc = false;
   let fadeRaf = null;
   let noteTimeout = null;
 
-  // Gentle Web Audio music-box chime fallback when the user has not added their MP3 yet
-  let audioCtx = null;
-  let chimeTimer = null;
-
-  function showNote(message, durationMs = 4500) {
+  function showNote(message, durationMs = 4000) {
     if (!noteEl) return;
     noteEl.textContent = message;
     noteEl.classList.add('is-visible');
@@ -61,69 +55,9 @@ export function initMusicControls({ toggleBtn, labelEl, noteEl, audioEl }) {
     fadeRaf = requestAnimationFrame(step);
   }
 
-  function playGentleChimeLoop() {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      showNote('Unable to play assets/audio/christmas-music.m4a');
-      setUiState(false);
-      return;
-    }
-
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-
-    // Soft winter major-7th / bell arpeggio (Hz)
-    const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 659.25];
-    let stepIndex = 0;
-
-    const triggerNote = () => {
-      if (!audioCtx || !isFallbackChime) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(notes[stepIndex % notes.length], now);
-      stepIndex += 1;
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 1.55);
-    };
-
-    isFallbackChime = true;
-    setUiState(true);
-    triggerNote();
-    chimeTimer = setInterval(triggerNote, 900);
-    showNote('Gentle chime · Using fallback audio', 4200);
-  }
-
-  function stopGentleChimeLoop() {
-    isFallbackChime = false;
-    if (chimeTimer) {
-      clearInterval(chimeTimer);
-      chimeTimer = null;
-    }
-  }
-
   async function startAudio() {
-    if (!fileAvailable) {
-      playGentleChimeLoop();
-      return;
-    }
-
-    if (!hasAttemptedFile) {
-      hasAttemptedFile = true;
+    if (!hasLoadedSrc) {
+      hasLoadedSrc = true;
       audioEl.src = AUDIO_PLACEHOLDER_PATH;
     }
 
@@ -134,18 +68,12 @@ export function initMusicControls({ toggleBtn, labelEl, noteEl, audioEl }) {
       setUiState(true);
       fadeVolume(0.55, 900);
     } catch {
-      fileAvailable = false;
-      playGentleChimeLoop();
+      setUiState(false);
+      showNote('Unable to play audio. Tap again to retry.');
     }
   }
 
   function pauseAudio() {
-    if (isFallbackChime) {
-      stopGentleChimeLoop();
-      setUiState(false);
-      return;
-    }
-
     setUiState(false);
     fadeVolume(0, 400, () => {
       audioEl.pause();
@@ -161,10 +89,8 @@ export function initMusicControls({ toggleBtn, labelEl, noteEl, audioEl }) {
   }
 
   function handleAudioError() {
-    fileAvailable = false;
-    if (isPlaying && !isFallbackChime) {
-      playGentleChimeLoop();
-    }
+    setUiState(false);
+    showNote('Audio file could not be loaded.');
   }
 
   toggleBtn.addEventListener('click', handleToggle);
@@ -173,10 +99,6 @@ export function initMusicControls({ toggleBtn, labelEl, noteEl, audioEl }) {
   return () => {
     if (fadeRaf) cancelAnimationFrame(fadeRaf);
     if (noteTimeout) clearTimeout(noteTimeout);
-    stopGentleChimeLoop();
-    if (audioCtx && audioCtx.state !== 'closed') {
-      audioCtx.close().catch(() => {});
-    }
     toggleBtn.removeEventListener('click', handleToggle);
     audioEl.removeEventListener('error', handleAudioError);
   };
